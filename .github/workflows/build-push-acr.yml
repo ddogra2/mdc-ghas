@@ -3,38 +3,42 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
-
+ 
 permissions:
   contents: read
-
+ 
+env:
+  ACR_ENDPOINT: jnpq37vcyn7oecosureg.azurecr.io
+  IMAGE_NAME: myapp
+ 
 jobs:
   build-push:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
+ 
       - name: Log in to ACR
         uses: docker/login-action@v3
         with:
-          registry: ${{ vars.ACR_ENDPOINT }}
+          registry: ${{ env.ACR_ENDPOINT }}
           username: ${{ secrets.ACR_USERNAME }}
           password: ${{ secrets.ACR_PASSWORD }}
-
+ 
       - name: Image tags and source labels
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ vars.ACR_ENDPOINT }}/${{ vars.IMAGE_NAME }}
+          images: ${{ env.ACR_ENDPOINT }}/${{ env.IMAGE_NAME }}
           tags: |
             type=sha,format=long
             type=raw,value=latest
-
+ 
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
-          context: .                 # change if the Dockerfile is in a subfolder, e.g. ./src
-          file: ./Dockerfile         # change to match the Dockerfile's path
+          context: .
+          file: ./Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
